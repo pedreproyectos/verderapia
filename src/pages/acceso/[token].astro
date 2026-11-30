@@ -10,6 +10,7 @@ import {
   getOrden,
   getTokenPorValor,
 } from '../../lib/paywall';
+import { site } from '../../data/site';
 import { navLinks } from '../../data/nav';
 
 const env = await getEnv(Astro.locals);
@@ -59,12 +60,12 @@ const mensajes: Record<typeof estado, { titulo: string; texto: string }> = {
   },
   'sin-db': {
     titulo: 'Acceso no disponible',
-    texto: 'El sistema de acceso todavía no está configurado. Escríbenos a contacto@verderapia.cl.',
+    texto: `El sistema de acceso todavía no está configurado. Escríbenos a ${site.contacto.email}.`,
   },
   'sin-pago': {
     titulo: 'Pago no confirmado',
     texto:
-      'No encontramos un pago confirmado para este enlace. Si ya pagaste, escríbenos a contacto@verderapia.cl y lo revisamos.',
+      `No encontramos un pago confirmado para este enlace. Si ya pagaste, escríbenos a ${site.contacto.email} y lo revisamos.`,
   },
 };
 

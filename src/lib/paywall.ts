@@ -645,7 +645,7 @@ export async function enviarCorreoTransferencia(
       body: JSON.stringify({
         from: `Verderapia <${env.EMAIL_FROM ?? 'cursos@verderapia.cl'}>`,
         to: [data.order.email],
-        reply_to: datos.emailComprobante || 'contacto@verderapia.cl',
+        reply_to: datos.emailComprobante || site.contacto.email,
         subject: `Instrucciones de pago — ${data.curso.titulo}`,
         text: texto,
         html,
@@ -690,7 +690,7 @@ export async function enviarCorreoAcceso(
     'sin fecha de término. Puedes volver a pedir el enlace cuando quieras desde',
     `${siteUrl(env)}/acceso/`,
     '',
-    'Si no reconoces esta compra, escríbenos a contacto@verderapia.cl.',
+    `Si no reconoces esta compra, escríbenos a ${site.contacto.email}.`,
     '',
     '— Verderapia',
   ].join('\n');
@@ -704,7 +704,7 @@ export async function enviarCorreoAcceso(
       </p>
       <p style="font-size:14px;color:#555">Si el botón no funciona, copia este enlace:<br>${data.enlace}</p>
       <p style="font-size:14px;color:#555">Este enlace es personal y vence en 7 días. Al usarlo se activa tu acceso, sin fecha de término. Puedes volver a pedir el enlace desde <a href="${siteUrl(env)}/acceso/">${siteUrl(env)}/acceso/</a>.</p>
-      <p style="font-size:14px;color:#555">Si no reconoces esta compra, escríbenos a contacto@verderapia.cl.</p>
+      <p style="font-size:14px;color:#555">Si no reconoces esta compra, escríbenos a ${site.contacto.email}.</p>
       <p>— Verderapia</p>
     </div>`;
 
@@ -733,7 +733,7 @@ export async function enviarCorreoAcceso(
       body: JSON.stringify({
         from: `Verderapia <${from}>`,
         to: [data.order.email],
-        reply_to: 'contacto@verderapia.cl',
+        reply_to: site.contacto.email,
         subject: `Tu acceso al curso «${data.curso.titulo}»`,
         text: texto,
         html,
