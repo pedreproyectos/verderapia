@@ -3,7 +3,7 @@ resumen: Curso temporal para verificar el flujo de pago completo.
 descripcion: >-
   Este curso se creó solo para probar el checkout de Flow, el webhook, el correo
   de acceso y la página protegida. Se elimina después de la prueba.
-precio: 100
+precio: 350
 moneda: CLP
 publicado: true
 orden: 999
