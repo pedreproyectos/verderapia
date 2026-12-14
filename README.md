@@ -105,25 +105,28 @@ actualiza en el siguiente build (Keystatic hace el commit automáticamente).
 # Deploy en Cloudflare
 
 El proyecto se despliega como **Cloudflare Worker** con assets estáticos y rutas
-de servidor para Keystatic (OAuth/API de GitHub). El build genera:
+de servidor para Keystatic (OAuth/API de GitHub). Desde la migración a
+`@astrojs/cloudflare` v15, el build y el deploy usan el CLI **`cf`**:
 
-- `dist/client/` → assets estáticos.
-- `dist/server/` → worker de Astro.
-- `.wrangler/deploy/config.json` → apunta al config generado por el adaptador.
+- `.cloudflare/output/v1/` → Build Output (worker + assets).
+- `cloudflare.config.ts` → configuración del Worker (nombre, dominios, D1, KV,
+  assets y modos `production`/`staging`).
+- `wrangler.jsonc` se conserva solo para comandos auxiliares (D1/secrets); el
+  adaptador ya no lo lee.
 
-`wrangler.jsonc` ya está configurado con:
+`cloudflare.config.ts` declara:
 
-```jsonc
-{
-  "name": "verderapia",
-  "main": "@astrojs/cloudflare/entrypoints/server",
-  "compatibility_flags": ["nodejs_compat"],
-  "assets": { "directory": "./dist", "binding": "ASSETS" },
-  "routes": [
-    { "pattern": "verderapia.cl", "custom_domain": true },
-    { "pattern": "www.verderapia.cl", "custom_domain": true }
-  ]
-}
+```ts
+export default defineConfig(({ mode }) => ({
+  worker: {
+    name: mode === "staging" ? "verderapia-staging" : "verderapia",
+    domains: ["verderapia.cl", "www.verderapia.cl"],
+    env: {
+      DB: bindings.d1({ name: "verderapia-paywall", id: "..." }),
+      SESSION: bindings.kv({ id: "..." }),
+    },
+  },
+}));
 ```
 
 ## 1. Requisitos
@@ -140,8 +143,8 @@ de servidor para Keystatic (OAuth/API de GitHub). El build genera:
 3. Selecciona el repositorio `pedreproyectos/verderapia` y la rama `master`
    (debe ser la rama por defecto del repo, que es donde Keystatic commitea).
 4. Configura:
-   - **Build command**: `pnpm build`
-   - **Deploy command**: `npx wrangler deploy`
+   - **Build command**: `pnpm run build`
+   - **Deploy command**: `pnpm run deploy`
    - **Root directory**: `/`
    - **Node version**: `22.12.0` (o superior), si Cloudflare no lo detecta solo.
 
@@ -170,6 +173,17 @@ En **Settings → Variables and Secrets** del Worker.
 | `KEYSTATIC_GITHUB_CLIENT_ID` | Client ID de la GitHub App |
 | `KEYSTATIC_GITHUB_CLIENT_SECRET` | Client secret de la GitHub App |
 | `KEYSTATIC_SECRET` | cadena aleatoria, ej: `openssl rand -hex 32` |
+| `ADMIN_TOKEN` | contraseña del panel `/admin/ordenes` |
+| `RESEND_API_KEY` | API key de Resend para los correos de acceso |
+| `FLOW_API_KEY` | API key de Flow |
+| `FLOW_SECRET` | Secret key de Flow |
+
+> **Importante:** `cf deploy` reemplaza los secretos del Worker en cada deploy.
+> Por eso los mismos 7 valores deben estar en **Workers Builds → Variables and
+> secrets** (marcados como *Secret*). `pnpm run deploy` ejecuta
+> `scripts/workers-secrets.mjs`, que arma `/tmp/verderapia-secrets.json` desde
+> esas variables y lo pasa a `cf deploy --secrets-file`. Si falta una variable,
+> el deploy se detiene para no borrar secretos.
 
 `src/middleware.ts` copia estos valores del binding `env` de Cloudflare a
 `process.env`, que es donde Keystatic los busca.
@@ -216,9 +230,13 @@ Cloudflare ejecutará:
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm build
-npx wrangler deploy
+pnpm run build          # scripts + cf build --mode production
+pnpm run deploy         # secretos + cf deploy --prebuilt
 ```
+
+`pnpm run build` genera `.cloudflare/output/v1/` con `cf build`; `pnpm run deploy`
+lee los 7 secretos de las variables de Workers Builds y ejecuta
+`cf deploy --prebuilt --secrets-file /tmp/verderapia-secrets.json`.
 
 ## 6. Dominio personalizado
 
@@ -254,18 +272,18 @@ domain. Cloudflare no puede crear el registro mientras exista uno en conflicto.
 
 ### Configuración en el repositorio
 
-`wrangler.jsonc` ya declara los dos dominios:
+`cloudflare.config.ts` declara los dos dominios del Worker de producción:
 
-```jsonc
-"routes": [
-  { "pattern": "verderapia.cl", "custom_domain": true },
-  { "pattern": "www.verderapia.cl", "custom_domain": true }
-]
+```ts
+worker: {
+  name: "verderapia",
+  domains: ["verderapia.cl", "www.verderapia.cl"],
+  // ...
+}
 ```
 
-Al desplegar con `npx wrangler deploy`, Cloudflare intenta crearlos. Si la zona
-todavía no está activa, el deploy falla: en ese caso agrégalos primero desde el
-dashboard.
+Al desplegar con `cf deploy`, Cloudflare los aplica. Si la zona todavía no está
+activa, el deploy falla: en ese caso agrégalos primero desde el dashboard.
 
 ### Redirigir `www` a `verderapia.cl`
 
@@ -311,15 +329,27 @@ respaldo si la regla de la zona no está configurada.
 
 ```sh
 pnpm install
-pnpm build
-npx wrangler login
-npx wrangler secret put KEYSTATIC_GITHUB_CLIENT_ID
-npx wrangler secret put KEYSTATIC_GITHUB_CLIENT_SECRET
-npx wrangler secret put KEYSTATIC_SECRET
-pnpm deploy        # build + wrangler deploy
+pnpm build               # cf build --mode production
+npx cf auth login        # o exporta CLOUDFLARE_API_TOKEN
+pnpm run deploy          # genera secretos desde .env/.dev.vars y hace cf deploy
 ```
 
-`pnpm deploy` equivale a `pnpm build && wrangler deploy`.
+`pnpm run deploy` necesita las 7 variables de runtime en el entorno (o en
+`.env`/`.dev.vars`): `KEYSTATIC_GITHUB_CLIENT_ID`,
+`KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`, `ADMIN_TOKEN`,
+`RESEND_API_KEY`, `FLOW_API_KEY`, `FLOW_SECRET`. El script
+`scripts/workers-secrets.mjs` las escribe en `/tmp/verderapia-secrets.json` y
+`cf deploy --prebuilt` las sube con la versión.
+
+Para staging:
+
+```sh
+pnpm run build:staging
+npx cf deploy --prebuilt --mode staging --secrets-file /tmp/verderapia-secrets.json
+```
+
+Consulta las versiones desplegadas con `npx cf builds workers get <script_tag>`
+o desde Cloudflare → Worker → Deployments.
 
 ## Cursos y paywall
 
