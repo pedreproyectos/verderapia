@@ -8,13 +8,14 @@
   },
   "scripts": {
     "dev": "node scripts/keystatic-mode.mjs && node scripts/cursos-json.mjs && ASTRO_ADAPTER=node astro dev",
-    "build": "node scripts/keystatic-mode.mjs --production && node scripts/cursos-json.mjs --production && astro build",
+    "build": "node scripts/keystatic-mode.mjs --production && node scripts/cursos-json.mjs --production && cf build --mode production",
     "preview": "astro preview",
-    "deploy": "pnpm build && wrangler deploy",
-    "astro": "astro"
+    "deploy": "node scripts/workers-secrets.mjs && cf deploy --prebuilt --secrets-file /tmp/verderapia-secrets.json",
+    "astro": "astro",
+    "build:staging": "node scripts/keystatic-mode.mjs --production && node scripts/cursos-json.mjs --production && cf build --mode staging"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.8",
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/markdoc": "^2.1.7",
     "@astrojs/react": "^7.1.10",
     "@keystatic/astro": "^6.0.0",
@@ -32,6 +33,7 @@
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "cf": "^1.1.0",
     "wrangler": "^4.173.1",
     "yaml": "2.9.1"
   }
