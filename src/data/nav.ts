@@ -6,6 +6,7 @@ export type NavLink = { label: string; href: string };
  */
 export const navLinks: NavLink[] = [
   { label: 'Talleres y Servicios', href: '/#servicios' },
+  { label: 'Terapias', href: '/#terapias' },
   { label: 'Cursos', href: '/cursos/' },
   { label: 'Novedades', href: '/#novedades' },
   { label: 'Contacto', href: '/#contacto' },

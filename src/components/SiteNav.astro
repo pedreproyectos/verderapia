@@ -12,6 +12,7 @@ const {
   variant = 'transparent',
   links = [
     { label: 'Talleres y Servicios', href: '#servicios' },
+    { label: 'Terapias', href: '#terapias' },
     { label: 'Cursos', href: '/cursos/' },
     { label: 'Novedades', href: '#novedades' },
     { label: 'Contacto', href: '#contacto' },
@@ -218,6 +219,16 @@ const navCta = cta ?? (mainCta
     color: var(--ink);
     background: var(--bg);
     border-bottom: 1px solid var(--line);
+  }
+
+  @media (max-width: 1150px) and (min-width: 901px) {
+    .nav__links {
+      gap: 1rem;
+      font-size: 0.86rem;
+    }
+    .nav__name {
+      display: none;
+    }
   }
 
   @media (max-width: 900px) {
