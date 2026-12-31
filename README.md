@@ -133,7 +133,10 @@ export default defineConfig(({ mode }) => ({
 
 - Repositorio en GitHub: `pedreproyectos/verderapia`.
 - Cuenta de Cloudflare.
-- Node **22.12 o superior** (definido en `package.json > engines`).
+- Node **24.24.0** (recomendado, fijado en `.nvmrc`) o una versión compatible:
+  `^22.23.4 || ^24.22.0 || ^26.12.0` (definido en `package.json > engines` y
+  requerido por Astro y el CLI `cf`).
+- npm **9.6.5 o superior** (aunque el proyecto usa pnpm).
 - Que `pnpm build` funcione en local.
 
 ## 2. Crear el Worker en Cloudflare
@@ -146,7 +149,7 @@ export default defineConfig(({ mode }) => ({
    - **Build command**: `pnpm run build`
    - **Deploy command**: `pnpm run deploy`
    - **Root directory**: `/`
-   - **Node version**: `22.12.0` (o superior), si Cloudflare no lo detecta solo.
+   - **Node version**: `24.24.0` (o superior dentro del rango de `engines`), si Cloudflare no lo detecta solo.
 
 ## 3. Variables y secretos
 
@@ -160,7 +163,7 @@ En **Settings → Variables and Secrets** del Worker.
 | `KEYSTATIC_STORAGE` | `github` (opcional; el build ya usa producción) |
 | `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` | slug de la GitHub App |
 | `INSTAGRAM_FEED_URL` | URL del feed JSON de Behold (opcional) |
-| `NODE_VERSION` | `22.12.0` (opcional) |
+| `NODE_VERSION` | `24.24.0` (opcional) |
 
 > `pnpm build` ejecuta `scripts/keystatic-mode.mjs --production`, que escribe
 > `src/data/keystatic-mode.ts` con modo `github`. Ese archivo es generado: no lo
