@@ -1,0 +1,402 @@
+---
+import { getTalleres } from '../data/talleres';
+
+const talleres = await getTalleres();
+
+const iconos: Record<string, string> = {
+  tarot:
+    '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="m12 8 1.2 2.6 2.8.4-2 2 .5 2.8-2.5-1.4-2.5 1.4.5-2.8-2-2 2.8-.4Z"/>',
+  flor:
+    '<circle cx="12" cy="12" r="3"/><path d="M12 16.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 1 1 4.5 4.5 4.5 4.5 0 1 1-4.5 4.5"/><path d="M12 7.5V9"/><path d="M7.5 12H9"/><path d="M16.5 12H15"/><path d="M12 16.5V15"/><path d="m8 8 1.88 1.88"/><path d="M14.12 9.88 16 8"/><path d="m8 16 1.88-1.88"/><path d="M14.12 14.12 16 16"/>',
+  brote:
+    '<path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"/><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"/><path d="M5 21h14"/>',
+  cuerpo:
+    '<path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95"/><path d="m2 15 6 6"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91"/>',
+  sistema:
+    '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
+  default:
+    '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
+};
+
+const chevron = '<path d="m9 18 6-6-6-6"/>';
+
+type Bloque = { tipo: 'p'; texto: string } | { tipo: 'ul'; items: string[] };
+
+function parseTexto(texto?: string): Bloque[] {
+  if (!texto) return [];
+  const bloques: Bloque[] = [];
+  let parrafo: string[] = [];
+  let lista: string[] = [];
+
+  const cerrarParrafo = () => {
+    if (parrafo.length) {
+      bloques.push({ tipo: 'p', texto: parrafo.join(' ') });
+      parrafo = [];
+    }
+  };
+  const cerrarLista = () => {
+    if (lista.length) {
+      bloques.push({ tipo: 'ul', items: lista });
+      lista = [];
+    }
+  };
+
+  for (const linea of texto.split('\n')) {
+    const limpia = linea.trim();
+    if (!limpia) {
+      cerrarParrafo();
+      cerrarLista();
+      continue;
+    }
+    if (/^[•*-]\s+/.test(limpia)) {
+      cerrarParrafo();
+      lista.push(limpia.replace(/^[•*-]\s+/, ''));
+    } else {
+      cerrarLista();
+      parrafo.push(limpia);
+    }
+  }
+  cerrarParrafo();
+  cerrarLista();
+  return bloques;
+}
+---
+
+{talleres.length > 0 && (
+  <section class="talleres section" id="talleres" aria-labelledby="talleres-title">
+    <div class="container">
+      <header class="talleres__head" data-reveal>
+        <p class="eyebrow">Talleres</p>
+        <h2 id="talleres-title">Talleres: Autoconocimiento y Autocuidado</h2>
+        <p class="talleres__lead">
+          Espacio de aprendizaje para explorar tus emociones, comprender tus
+          procesos y cultivar el bienestar cotidiano.
+        </p>
+      </header>
+
+      <div class="talleres__list">
+        {talleres.map((taller) => {
+          const descripcion = parseTexto(taller.descripcion);
+          const dirigidoA = parseTexto(taller.dirigidoA);
+          const modalidad = parseTexto(taller.modalidad);
+          return (
+            <details
+              class:list={['taller', `taller--${taller.tono ?? 'amarillo'}`]}
+              data-reveal
+            >
+              <summary class="taller__summary">
+                <span class="taller__icon" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    set:html={iconos[taller.icono ?? 'default'] ?? iconos.default}
+                  />
+                </span>
+
+                <span class="taller__heading">
+                  <span class="taller__title-row">
+                    <span class="taller__title">{taller.titulo}</span>
+                    <svg
+                      class="taller__chevron"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                      set:html={chevron}
+                    />
+                  </span>
+
+                  {taller.subtitulo && (
+                    <span class="taller__subtitle">{taller.subtitulo}</span>
+                  )}
+                  {descripcion.length > 0 && (
+                    <span class="taller__desc">
+                      {descripcion[0].tipo === 'p' ? descripcion[0].texto : ''}
+                    </span>
+                  )}
+                </span>
+              </summary>
+
+              <div class="taller__body">
+                <div class="taller__body-inner">
+                  {descripcion.length > 0 && (
+                    <div class="taller__texto">
+                      {descripcion.map((b) =>
+                        b.tipo === 'p' ? (
+                          <p>{b.texto}</p>
+                        ) : (
+                          <ul>
+                            {b.items.map((item) => (
+                              <li>{item}</li>
+                            ))}
+                          </ul>
+                        ),
+                      )}
+                    </div>
+                  )}
+
+                  {dirigidoA.length > 0 && (
+                    <div class="taller__block">
+                      <h4>Dirigido a</h4>
+                      <div class="taller__texto">
+                        {dirigidoA.map((b) =>
+                          b.tipo === 'p' ? (
+                            <p>{b.texto}</p>
+                          ) : (
+                            <ul>
+                              {b.items.map((item) => (
+                                <li>{item}</li>
+                              ))}
+                            </ul>
+                          ),
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {taller.aprendizaje.length > 0 && (
+                    <div class="taller__block">
+                      <h4>Qué aprenderás</h4>
+                      <div class="taller__bloques">
+                        {taller.aprendizaje.map((bloque) => (
+                          <div class="taller__bloque">
+                            <h5>{bloque.titulo}</h5>
+                            <ul class="taller__items">
+                              {bloque.items.map((item) => (
+                                <li>{item}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {modalidad.length > 0 && (
+                    <div class="taller__block">
+                      <h4>Modalidad</h4>
+                      <div class="taller__texto">
+                        {modalidad.map((b) =>
+                          b.tipo === 'p' ? (
+                            <p>{b.texto}</p>
+                          ) : (
+                            <ul>
+                              {b.items.map((item) => (
+                                <li>{item}</li>
+                              ))}
+                            </ul>
+                          ),
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </details>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .talleres__head {
+    max-width: 760px;
+    margin: 0 auto clamp(2rem, 5vw, 3rem);
+    text-align: center;
+  }
+  .talleres__head h2 {
+    margin-top: 0.7rem;
+  }
+  .talleres__lead {
+    margin-top: 0.9rem;
+    color: var(--ink-soft);
+    font-size: clamp(1rem, 1.6vw, 1.12rem);
+  }
+
+  .talleres__list {
+    display: grid;
+    gap: clamp(0.9rem, 2vw, 1.25rem);
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .taller {
+    --tone-bg: #fbf3d9;
+    --tone-accent: #96790f;
+    --tone-line: color-mix(in srgb, var(--tone-accent) 22%, transparent);
+    border: 1px solid var(--tone-line);
+    border-radius: var(--radius);
+    background: var(--tone-bg);
+    overflow: hidden;
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .taller--amarillo {
+    --tone-bg: #fbf3d9;
+    --tone-accent: #96790f;
+  }
+  .taller--lavanda {
+    --tone-bg: #ede4f7;
+    --tone-accent: #7a4fa3;
+  }
+  .taller--rosa {
+    --tone-bg: #f7e2ee;
+    --tone-accent: #a34a7c;
+  }
+  .taller--menta {
+    --tone-bg: #e4f1e7;
+    --tone-accent: #3f7a55;
+  }
+  .taller--verde {
+    --tone-bg: #e8f1e3;
+    --tone-accent: #4f7a3a;
+  }
+  .taller[open] {
+    box-shadow: var(--shadow);
+  }
+
+  .taller__summary {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(0.8rem, 1.8vw, 1.15rem);
+    padding: clamp(1.05rem, 2vw, 1.45rem);
+    cursor: pointer;
+    list-style: none;
+  }
+  .taller__summary::-webkit-details-marker {
+    display: none;
+  }
+  .taller__summary:focus-visible {
+    outline: 2px solid var(--tone-accent);
+    outline-offset: -2px;
+    border-radius: var(--radius);
+  }
+
+  .taller__icon {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: clamp(2.8rem, 4vw, 3.4rem);
+    height: clamp(2.8rem, 4vw, 3.4rem);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tone-accent) 10%, white);
+    color: var(--tone-accent);
+  }
+  .taller__icon svg {
+    width: 55%;
+    height: 55%;
+  }
+
+  .taller__heading {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.18rem;
+    padding-top: 0.1rem;
+  }
+  .taller__title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .taller__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.12rem, 1.8vw, 1.32rem);
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .taller__chevron {
+    flex: 0 0 auto;
+    width: 1.05rem;
+    height: 1.05rem;
+    color: var(--tone-accent);
+    transition: transform 0.3s ease;
+  }
+  .taller[open] .taller__chevron {
+    transform: rotate(90deg);
+  }
+  .taller__subtitle {
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: var(--tone-accent);
+  }
+  .taller__desc {
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  .taller__body {
+    background: color-mix(in srgb, var(--surface) 82%, var(--tone-bg));
+    animation: tallerOpen 0.28s ease;
+  }
+  .taller__body-inner {
+    display: grid;
+    gap: 1.1rem;
+    padding: 1rem clamp(1.05rem, 2vw, 1.45rem) clamp(1.2rem, 2vw, 1.5rem);
+    border-top: 1px solid var(--tone-line);
+  }
+  @keyframes tallerOpen {
+    from {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+  }
+
+  .taller__texto {
+    display: grid;
+    gap: 0.55rem;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .taller__texto ul {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding-left: 1.1rem;
+    list-style: disc;
+  }
+  .taller__block h4 {
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.55rem;
+  }
+  .taller__bloques {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .taller__bloque h5 {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--tone-accent);
+    margin-bottom: 0.35rem;
+  }
+  .taller__items {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding-left: 1.1rem;
+    list-style: disc;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 620px) {
+    .taller__bloques {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -5,7 +5,7 @@ export type NavLink = { label: string; href: string };
  * Usa los mismos ítems que el landing, con enlaces absolutos a sus secciones.
  */
 export const navLinks: NavLink[] = [
-  { label: 'Talleres y Servicios', href: '/#servicios' },
+  { label: 'Talleres', href: '/#talleres' },
   { label: 'Terapias', href: '/#terapias' },
   { label: 'Cursos', href: '/cursos/' },
   { label: 'Novedades', href: '/#novedades' },

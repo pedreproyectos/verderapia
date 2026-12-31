@@ -328,6 +328,82 @@ export default config({
       },
     }),
 
+    talleres: collection({
+      label: "Talleres",
+      path: "src/content/talleres/*",
+      format: { data: "yaml" },
+      slugField: "titulo",
+      columns: ["orden", "modalidad"],
+      schema: {
+        titulo: fields.slug({ name: { label: "Título" } }),
+        subtitulo: fields.text({
+          label: "Subtítulo",
+          description: "Frase breve o bajada bajo el título.",
+        }),
+        descripcion: fields.text({
+          label: "Descripción",
+          multiline: true,
+          description:
+            "Presentación del taller. Separa los párrafos con una línea en blanco.",
+        }),
+        dirigidoA: fields.text({
+          label: "Dirigido a",
+          multiline: true,
+          description:
+            "A quién está dirigido el taller. Puedes usar líneas con • para listar.",
+        }),
+        aprendizaje: fields.array(
+          fields.object({
+            titulo: fields.text({
+              label: "Bloque",
+              description: "Por ejemplo: Teoría o Práctica.",
+              validation: { isRequired: true },
+            }),
+            items: fields.array(fields.text({ label: "Contenido" }), {
+              label: "Contenidos",
+              itemLabel: (props) => props.value,
+            }),
+          }),
+          {
+            label: "Qué aprenderás",
+            itemLabel: (props) => props.fields.titulo.value || "Bloque",
+          },
+        ),
+        modalidad: fields.text({
+          label: "Modalidad",
+          multiline: true,
+          description: "Por ejemplo: asincrónico, a tu propio ritmo.",
+        }),
+        icono: fields.select({
+          label: "Ícono",
+          options: [
+            { label: "Tarot", value: "tarot" },
+            { label: "Flor", value: "flor" },
+            { label: "Brote", value: "brote" },
+            { label: "Cuerpo y bienestar", value: "cuerpo" },
+            { label: "Mirada sistémica", value: "sistema" },
+          ],
+          defaultValue: "tarot",
+        }),
+        tono: fields.select({
+          label: "Color de la tarjeta",
+          options: [
+            { label: "Amarillo", value: "amarillo" },
+            { label: "Lavanda", value: "lavanda" },
+            { label: "Rosa", value: "rosa" },
+            { label: "Menta", value: "menta" },
+            { label: "Verde", value: "verde" },
+          ],
+          defaultValue: "amarillo",
+        }),
+        orden: fields.integer({
+          label: "Orden",
+          description: "Los talleres se muestran de menor a mayor.",
+          defaultValue: 0,
+        }),
+      },
+    }),
+
     cursos: collection({
       label: "Cursos",
       path: "src/content/cursos/*",

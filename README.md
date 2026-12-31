@@ -42,10 +42,36 @@ external: true
   principal).
 - **external**: abre el enlace en una pestaña nueva.
 
+### Talleres
+
+Cada taller es un archivo YAML en `src/content/talleres/` y se muestra como un
+desplegable en la sección **Talleres** del home:
+
+```yaml
+titulo: Mapa del Tarot
+subtitulo: "comprender tu origen, tu historia, tu proceso."
+descripcion: |
+  Presentación del taller. Separa los párrafos con una línea en blanco.
+dirigidoA: |
+  A quién está dirigido. Puedes usar líneas con • para listar.
+aprendizaje:
+  - titulo: Teoría
+    items:
+      - Qué es el Mapa Natal?
+      - Cálculo Arcano Natal y Anual.
+  - titulo: Práctica
+    items:
+      - Ejemplo de un caso.
+modalidad: asincrónico, a tu propio ritmo.
+icono: tarot             # tarot | flor | brote | cuerpo | sistema
+tono: lavanda            # amarillo | lavanda | rosa | menta | verde
+orden: 1                 # los talleres se muestran de menor a mayor
+```
+
 ### Servicios
 
 Cada servicio es un archivo YAML en `src/content/servicios/` y se muestra como
-un desplegable en la sección **Talleres y Servicios** del home.
+un desplegable en la sección **Servicios** del home.
 
 ```yaml
 nombre: Mirada sistémica

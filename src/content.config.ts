@@ -131,6 +131,31 @@ const servicios = defineCollection({
   }),
 });
 
+/** Talleres (asincrónicos). Editables desde Keystatic. */
+const talleres = defineCollection({
+  loader: glob({ pattern: '**/*.yaml', base: './src/content/talleres' }),
+  schema: z.object({
+    titulo: z.string(),
+    subtitulo: z.string().optional(),
+    descripcion: z.string().optional(),
+    dirigidoA: z.string().optional(),
+    aprendizaje: z
+      .array(
+        z.object({
+          titulo: z.string().default(''),
+          items: z.array(z.string()).default([]),
+        }),
+      )
+      .default([]),
+    modalidad: z.string().optional(),
+    icono: z.enum(['tarot', 'flor', 'brote', 'cuerpo', 'sistema']).optional(),
+    tono: z
+      .enum(['amarillo', 'lavanda', 'rosa', 'menta', 'verde'])
+      .optional(),
+    orden: z.number().default(0),
+  }),
+});
+
 /** Cursos en video (asincrónicos). Editables desde Keystatic. */
 const cursos = defineCollection({
   loader: glob({ pattern: '**/*.yaml', base: './src/content/cursos' }),
@@ -191,5 +216,6 @@ export const collections = {
   historia,
   giftcard,
   servicios,
+  talleres,
   cursos,
 };
